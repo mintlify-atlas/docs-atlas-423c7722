@@ -1,0 +1,69 @@
+---
+title: "Login"
+description: "Obtain JWT access and refresh tokens"
+---
+
+Authenticate with your username and password to receive a JWT access token and refresh token.
+
+<Note>
+  Your account must be email-verified before login will succeed. If you have not clicked the verification link sent during registration, this endpoint will return a 401 error.
+</Note>
+
+## Request
+
+**POST** `/api/token/`
+
+No authentication required.
+
+### Body parameters
+
+<ParamField body="username" type="string" required>
+  Your account username.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Your account password.
+</ParamField>
+
+### Example
+
+```bash cURL
+curl --request POST \
+  --url http://127.0.0.1:8000/api/token/ \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "johndoe",
+    "password": "securepassword123"
+  }'
+```
+
+## Responses
+
+### 200 OK
+
+Authentication was successful. The response contains your access and refresh tokens.
+
+<ResponseField name="access" type="string">
+  JWT access token. Valid for 90 minutes. Include this in the `Authorization` header of authenticated requests.
+</ResponseField>
+
+<ResponseField name="refresh" type="string">
+  JWT refresh token. Valid for 1 day. Use this to obtain a new access token via `POST /api/token/refresh/`.
+</ResponseField>
+
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+### 401 Unauthorized
+
+The credentials are incorrect or the account has not been verified.
+
+```json
+{
+  "detail": "No active account found with the given credentials"
+}
+```

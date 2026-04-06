@@ -1,0 +1,146 @@
+---
+title: "List Spots"
+description: "Retrieve a paginated list of all approved study spots"
+---
+
+Returns a paginated list of all spots on campus. Results are cached for 60 minutes.
+
+## Request
+
+**GET** `/api/spots/`
+
+No authentication required.
+
+### Query parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number for pagination. Each page contains 20 results.
+</ParamField>
+
+### Example
+
+```bash cURL
+curl --request GET \
+  --url http://127.0.0.1:8000/api/spots/
+```
+
+## Response
+
+### 200 OK
+
+<ResponseField name="count" type="integer">
+  Total number of approved spots.
+</ResponseField>
+
+<ResponseField name="next" type="string | null">
+  URL of the next page, or `null` if this is the last page.
+</ResponseField>
+
+<ResponseField name="previous" type="string | null">
+  URL of the previous page, or `null` if this is the first page.
+</ResponseField>
+
+<ResponseField name="results" type="array">
+  Array of spot objects.
+
+  <Expandable title="Spot object properties">
+    <ResponseField name="id" type="integer">
+      Unique spot identifier.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      Name of the spot.
+    </ResponseField>
+
+    <ResponseField name="location_description" type="string">
+      Text description of where the spot is located on campus.
+    </ResponseField>
+
+    <ResponseField name="capacity_ratings" type="string">
+      Size category of the spot. One of `SMALL`, `MEDIUM`, or `LARGE`.
+    </ResponseField>
+
+    <ResponseField name="has_power_outlets" type="boolean">
+      Whether the spot has power outlets available.
+    </ResponseField>
+
+    <ResponseField name="is_quiet" type="boolean">
+      Whether the spot is generally quiet.
+    </ResponseField>
+
+    <ResponseField name="operating_hours" type="string">
+      Hours when the spot is accessible. May be empty if not specified.
+    </ResponseField>
+
+    <ResponseField name="is_approved" type="boolean">
+      Whether the spot has been approved by an admin. Unapproved spots (`false`) may also appear in this list.
+    </ResponseField>
+
+    <ResponseField name="latest_status" type="string">
+      Current occupancy status. One of `Empty`, `Getting Full`, `Completely Full`, or `Unknown`.
+    </ResponseField>
+
+    <ResponseField name="reviews" type="array">
+      List of reviews for this spot.
+    </ResponseField>
+
+    <ResponseField name="status_reports" type="array">
+      List of status reports for this spot.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+#### Sample response
+
+```json
+{
+  "count": 42,
+  "next": "http://127.0.0.1:8000/api/spots/?page=2",
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "name": "Faculty of Science Reading Room",
+      "location_description": "Second floor of the Faculty of Science building, turn left at the top of the stairs.",
+      "capacity_ratings": "MEDIUM",
+      "has_power_outlets": true,
+      "is_quiet": true,
+      "operating_hours": "8:00 AM – 6:00 PM, Monday to Friday",
+      "is_approved": true,
+      "latest_status": "Getting Full",
+      "reviews": [
+        {
+          "id": 3,
+          "user": 7,
+          "spot": 1,
+          "rating": 4,
+          "comment": "Great place to study, very quiet in the mornings.",
+          "timestamp": "2025-03-10T09:22:00Z"
+        }
+      ],
+      "status_reports": [
+        {
+          "id": 5,
+          "user": 12,
+          "spot": 1,
+          "status": "GETTING FULL",
+          "timestamp": "2025-03-10T11:45:00Z"
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Note>
+  Results are cached for 60 minutes. Newly created spots that have just been approved may not appear in this list until the cache expires.
+</Note>
+
+<Info>
+  Use the `page` query parameter to navigate through results. For example, to fetch the second page:
+
+  ```bash cURL
+  curl --request GET \
+    --url http://127.0.0.1:8000/api/spots/?page=2
+  ```
+</Info>

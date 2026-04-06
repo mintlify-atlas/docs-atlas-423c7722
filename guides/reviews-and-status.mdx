@@ -1,0 +1,111 @@
+---
+title: "Reviews and status reports"
+description: "Submit lasting reviews and real-time occupancy reports for spots on the UNILAG campus."
+---
+
+There are two ways to contribute information about a spot: **reviews** and **status reports**. Both require authentication.
+
+- **Reviews** capture your lasting impression of a spot — its quality, atmosphere, and suitability for studying.
+- **Status reports** capture what the spot looks like *right now*, helping other students decide whether to head there.
+
+## Reviews
+
+A review is a rating and a comment that remains attached to a spot indefinitely. Use reviews to leave feedback that will still be relevant days or weeks from now.
+
+```
+POST /api/review/create/
+```
+
+The authenticated user is automatically recorded as the review author. You do not need to include a `user` field in the request.
+
+### Request fields
+
+<ParamField body="spot" type="integer" required>
+  The ID of the spot you are reviewing.
+</ParamField>
+
+<ParamField body="rating" type="integer" required>
+  A score from `1` (poor) to `5` (excellent).
+</ParamField>
+
+<ParamField body="comment" type="string" required>
+  Your written feedback about the spot.
+</ParamField>
+
+### Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://127.0.0.1:8000/api/review/create/ \
+  -H "Authorization: Bearer <your_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "spot": 12,
+    "rating": 4,
+    "comment": "Great place to study in the mornings. Gets noisy after 2pm though."
+  }'
+```
+
+</CodeGroup>
+
+<Tip>
+Include your `Bearer` token in every authenticated request. Obtain a token by logging in via the authentication endpoint.
+</Tip>
+
+## Status reports
+
+A status report describes how busy a spot is at the moment you submit it. Other students viewing the spot will see your report as the `latest_status` until it expires.
+
+```
+POST /api/status-reports/create/
+```
+
+The authenticated user and the current timestamp are recorded automatically.
+
+### Status options
+
+| Value | Meaning |
+|---|---|
+| `EMPTY` | The spot is empty or nearly empty. |
+| `GETTING FULL` | The spot is filling up but still has space. |
+| `COMPLETELY FULL` | The spot is at capacity. |
+
+### Request fields
+
+<ParamField body="spot" type="integer" required>
+  The ID of the spot you are reporting on.
+</ParamField>
+
+<ParamField body="status" type="string" required>
+  Current occupancy level. Must be one of `EMPTY`, `GETTING FULL`, or `COMPLETELY FULL`.
+</ParamField>
+
+### Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://127.0.0.1:8000/api/status-reports/create/ \
+  -H "Authorization: Bearer <your_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "spot": 12,
+    "status": "GETTING FULL"
+  }'
+```
+
+</CodeGroup>
+
+<Note>
+Status reports expire after **45 minutes**. Once a report expires, the spot's `latest_status` reverts to `Unknown` until a new report is submitted. Submit a fresh status report whenever you visit a spot to keep the information current for other students.
+</Note>
+
+## When to use each
+
+| Scenario | Use |
+|---|---|
+| You just spent an afternoon at a spot and want to share your experience | Review |
+| You arrived at a spot and want to let others know how busy it is | Status report |
+| You're leaving a spot and it just cleared out | Status report |
+| You want to rate the power outlet situation or noise level | Review |

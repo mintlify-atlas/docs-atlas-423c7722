@@ -1,0 +1,60 @@
+---
+title: "Refresh Token"
+description: "Get a new access token using your refresh token"
+---
+
+Exchange a valid refresh token for a new access token. Use this when your access token has expired — other endpoints will return a `401` response once the access token is no longer valid.
+
+<Tip>
+  Refresh tokens are valid for 1 day. If your refresh token expires, you must log in again via `POST /api/token/` to obtain a new token pair.
+</Tip>
+
+## Request
+
+**POST** `/api/token/refresh/`
+
+No authentication required.
+
+### Body parameters
+
+<ParamField body="refresh" type="string" required>
+  Your current refresh token, obtained from `POST /api/token/`.
+</ParamField>
+
+### Example
+
+```bash cURL
+curl --request POST \
+  --url http://127.0.0.1:8000/api/token/refresh/ \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }'
+```
+
+## Responses
+
+### 200 OK
+
+The refresh token was valid. A new access token is returned.
+
+<ResponseField name="access" type="string">
+  New JWT access token. Valid for 90 minutes.
+</ResponseField>
+
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+### 401 Unauthorized
+
+The refresh token is invalid or has expired.
+
+```json
+{
+  "detail": "Token is invalid or expired",
+  "code": "token_not_valid"
+}
+```

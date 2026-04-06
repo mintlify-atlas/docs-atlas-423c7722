@@ -1,0 +1,50 @@
+---
+title: "Introduction"
+description: "SpotOn Backend is a Django REST Framework API that helps University of Lagos (UNILAG) students find study spots, hangout locations, and check real-time lecture hall availability."
+---
+
+## Overview
+
+SpotOn Backend powers the SpotOn campus utility service for UNILAG students. The API provides structured access to campus spots and lecture halls, driven entirely by user-generated content — students report occupancy levels and submit reviews to keep information current.
+
+All authenticated endpoints require a valid UNILAG email address (`@live.unilag.edu.ng`), ensuring the platform remains exclusive to the university community.
+
+## Key features
+
+- **Spot management**: Detailed records for study spots and hangout locations, including capacity ratings (Small / Medium / Large), power outlet availability, noise level, and operating hours.
+- **Real-time status updates**: Students report whether a spot is Empty, Getting Full, or Completely Full. Reports older than 45 minutes expire automatically and the status reverts to Unknown.
+- **Reviews and ratings**: Authenticated users can submit 1–5 star ratings with written comments for any spot.
+- **Lecture hall availability**: Query free periods for classrooms and lecture halls by day and time range.
+- **JWT authentication**: Secure token-based auth restricted to `@live.unilag.edu.ng` email addresses. Both `JWT` and `Bearer` authorization header schemes are accepted.
+
+## Tech stack
+
+| Component | Details |
+|---|---|
+| Framework | Django 5.2 + Django REST Framework 3.16 |
+| Authentication | djangorestframework-simplejwt 5.5 |
+| Database | SQLite (development) |
+| CORS | django-cors-headers 4.9 |
+| Environment | python-decouple 3.8 |
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Python 3.10 or later**
+- **pip** (bundled with Python)
+
+<Info>
+  No additional system dependencies are required. All Python packages are listed in `requirements.txt` and installed via pip.
+</Info>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Clone the repo, configure your environment, and run the server in under five minutes.
+  </Card>
+  <Card title="API reference" icon="book-open" href="/api-reference/auth/register">
+    Explore all available endpoints for spots, reviews, status reports, and authentication.
+  </Card>
+</CardGroup>

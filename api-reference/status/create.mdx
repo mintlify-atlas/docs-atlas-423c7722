@@ -1,0 +1,119 @@
+---
+title: "Report Status"
+description: "Report the current occupancy level of a spot"
+---
+
+Report how full a spot currently is. Status reports are time-stamped and expire after 45 minutes — after that, the spot reverts to showing "Unknown" occupancy.
+
+## Request
+
+**POST** `/api/status-reports/create/`
+
+Authentication required.
+
+### Headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token obtained from `/api/token/`. Format: `Bearer <access_token>`
+</ParamField>
+
+### Body parameters
+
+<ParamField body="spot" type="integer" required>
+  The ID of the spot you are reporting on.
+</ParamField>
+
+<ParamField body="status" type="string" required>
+  Current occupancy of the spot. Must be one of the following values:
+
+  - `EMPTY` — the spot is empty or nearly empty
+  - `GETTING FULL` — the spot is filling up
+  - `COMPLETELY FULL` — the spot has no available space
+</ParamField>
+
+<Note>
+  The `user` and `timestamp` fields are automatically set from your authentication token and the server time. Do not include them in the request body.
+</Note>
+
+### Example
+
+```bash cURL
+curl --request POST \
+  --url http://127.0.0.1:8000/api/status-reports/create/ \
+  --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "spot": 5,
+    "status": "GETTING FULL"
+  }'
+```
+
+## Responses
+
+### 201 Created
+
+The status report was submitted successfully.
+
+<ResponseField name="id" type="integer">
+  Unique ID of the created status report.
+</ResponseField>
+
+<ResponseField name="user" type="integer">
+  ID of the user who submitted the report. Automatically set from your token.
+</ResponseField>
+
+<ResponseField name="spot" type="integer">
+  ID of the spot that was reported on.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  The reported occupancy value: `EMPTY`, `GETTING FULL`, or `COMPLETELY FULL`.
+</ResponseField>
+
+<ResponseField name="timestamp" type="string">
+  ISO 8601 datetime of when the report was submitted. Automatically set on save.
+</ResponseField>
+
+```json
+{
+  "id": 31,
+  "user": 7,
+  "spot": 5,
+  "status": "GETTING FULL",
+  "timestamp": "2026-04-06T14:55:42.871234Z"
+}
+```
+
+<Note>
+  Status reports expire after 45 minutes. Once a report expires, the spot's occupancy reverts to "Unknown" in the spots API until a new report is submitted.
+</Note>
+
+### 401 Unauthorized
+
+The `Authorization` header is missing or the token is invalid.
+
+```json
+{
+  "detail": "Authentication credentials were not provided."
+}
+```
+
+### 400 Bad Request
+
+The `spot` field is missing or the `status` value is not one of the accepted choices.
+
+**Missing spot**
+
+```json
+{
+  "spot": ["This field is required."]
+}
+```
+
+**Invalid status value**
+
+```json
+{
+  "status": ["\"FULL\" is not a valid choice."]
+}
+```

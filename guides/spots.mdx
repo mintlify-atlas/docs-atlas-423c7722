@@ -1,0 +1,186 @@
+---
+title: "Working with spots"
+description: "Browse, retrieve, and submit study spots and hangout locations on the UNILAG campus."
+---
+
+A **spot** is a physical location on the University of Lagos campus — a library corner, a shaded bench, a faculty lounge — where students go to study or hang out. The SpotOn API lets you browse approved spots, get full details on a single spot, and submit new ones for admin review.
+
+## Browsing spots
+
+Retrieve a paginated list of all spots. No authentication is required.
+
+```
+GET /api/spots/
+```
+
+<CodeGroup>
+
+```bash cURL
+curl http://127.0.0.1:8000/api/spots/
+```
+
+```bash cURL — page 2
+curl "http://127.0.0.1:8000/api/spots/?page=2"
+```
+
+</CodeGroup>
+
+Results are returned **20 per page**. Use the `?page=N` query parameter to navigate between pages.
+
+<Note>
+The list response is cached for 60 minutes. Newly approved spots may not appear immediately.
+</Note>
+
+### The `latest_status` field
+
+Every spot in the list includes a `latest_status` field that reflects the most recent occupancy report submitted by a student. Possible values are:
+
+| Value | Meaning |
+|---|---|
+| `Empty` | The spot is reported as empty. |
+| `Getting Full` | The spot is starting to fill up. |
+| `Completely Full` | No space available. |
+| `Unknown` | No status report has been submitted in the last 45 minutes. |
+
+<Tip>
+If `latest_status` is `Unknown`, the spot may still be available — it just hasn't had a recent report. Check `status_reports` on the detail endpoint for the full history.
+</Tip>
+
+### Pagination
+
+```bash
+curl "http://127.0.0.1:8000/api/spots/?page=3"
+```
+
+The response follows DRF's standard pagination envelope:
+
+```json
+{
+  "count": 84,
+  "next": "http://127.0.0.1:8000/api/spots/?page=4",
+  "previous": "http://127.0.0.1:8000/api/spots/?page=2",
+  "results": [ ... ]
+}
+```
+
+## Getting a single spot
+
+Retrieve full details for one spot by its ID, including all reviews and status reports.
+
+```
+GET /api/spots/<id>/
+```
+
+<CodeGroup>
+
+```bash cURL
+curl http://127.0.0.1:8000/api/spots/12/
+```
+
+</CodeGroup>
+
+<Note>
+Single-spot responses are also cached for 60 minutes.
+</Note>
+
+### Spot attributes
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the spot.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The display name of the spot (e.g., "Faculty of Science Reading Room").
+</ResponseField>
+
+<ResponseField name="location_description" type="string">
+  A text description of where the spot is located on campus.
+</ResponseField>
+
+<ResponseField name="capacity_ratings" type="string">
+  How many people the spot can comfortably hold. One of `SMALL`, `MEDIUM`, or `LARGE`.
+</ResponseField>
+
+<ResponseField name="has_power_outlets" type="boolean">
+  Whether the spot has accessible power outlets.
+</ResponseField>
+
+<ResponseField name="is_quiet" type="boolean">
+  Whether the spot is considered a quiet environment.
+</ResponseField>
+
+<ResponseField name="operating_hours" type="string">
+  Optional free-text description of when the spot is accessible. May be empty.
+</ResponseField>
+
+<ResponseField name="is_approved" type="boolean">
+  Whether the spot has been approved by an admin. Only approved spots appear in the list endpoint. This field is read-only for API users.
+</ResponseField>
+
+<ResponseField name="latest_status" type="string">
+  The most recent occupancy status. See the `latest_status` values table above.
+</ResponseField>
+
+<ResponseField name="reviews" type="array">
+  All reviews submitted for this spot.
+</ResponseField>
+
+<ResponseField name="status_reports" type="array">
+  All status reports submitted for this spot.
+</ResponseField>
+
+## Creating a spot
+
+Submit a new spot for admin review. Authentication is required.
+
+```
+POST /api/spots/create/
+```
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://127.0.0.1:8000/api/spots/create/ \
+  -H "Authorization: Bearer <your_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Main Library Ground Floor",
+    "location_description": "Ground floor of the Kenneth Dike Library, near the entrance",
+    "capacity_ratings": "LARGE",
+    "has_power_outlets": true,
+    "is_quiet": true,
+    "operating_hours": "Mon–Fri 8am–9pm, Sat 9am–5pm"
+  }'
+```
+
+</CodeGroup>
+
+### Request fields
+
+<ParamField body="name" type="string" required>
+  The name of the spot.
+</ParamField>
+
+<ParamField body="location_description" type="string" required>
+  A clear description of where the spot is on campus.
+</ParamField>
+
+<ParamField body="capacity_ratings" type="string" required>
+  Size of the spot. Must be one of `SMALL`, `MEDIUM`, or `LARGE`.
+</ParamField>
+
+<ParamField body="has_power_outlets" type="boolean">
+  Set to `true` if the spot has power outlets. Defaults to `false`.
+</ParamField>
+
+<ParamField body="is_quiet" type="boolean">
+  Set to `true` if the spot is a quiet environment. Defaults to `false`.
+</ParamField>
+
+<ParamField body="operating_hours" type="string">
+  Optional text describing when the spot is open or accessible.
+</ParamField>
+
+<Warning>
+New spots are not immediately visible. The `is_approved` field defaults to `false` and can only be set to `true` by an admin. Your submission will be reviewed before it appears in the spots list.
+</Warning>

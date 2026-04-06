@@ -1,0 +1,76 @@
+---
+title: 'Authentication Overview'
+description: 'How the SpotOn API authenticates requests using JWT, and which endpoints require authentication.'
+---
+
+The SpotOn API uses **JSON Web Tokens (JWT)** for authentication. Access is restricted to University of Lagos (UNILAG) students — only accounts registered with a `@live.unilag.edu.ng` email address are accepted.
+
+## How it works
+
+Authentication follows a three-step process:
+
+1. **Register and verify your email** — Create an account with your UNILAG email and click the verification link sent to your inbox.
+2. **Get tokens** — Exchange your credentials for an access token and a refresh token.
+3. **Include the token in requests** — Attach the access token to the `Authorization` header of every authenticated request.
+
+## Including the token in requests
+
+The API accepts two authorization header schemes interchangeably:
+
+```http
+Authorization: Bearer <your-access-token>
+```
+
+```http
+Authorization: JWT <your-access-token>
+```
+
+<Tip>
+Both `Bearer` and `JWT` prefixes are supported. Use whichever your HTTP client or framework expects.
+</Tip>
+
+## Token lifetimes
+
+| Token | Lifetime |
+|---|---|
+| Access token | 90 minutes |
+| Refresh token | 1 day |
+
+When your access token expires, use your refresh token to obtain a new one without re-entering credentials. See [Managing Tokens](/authentication/tokens) for details.
+
+## Endpoint access
+
+### Public endpoints
+
+These endpoints do not require authentication:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/spots/` | List all spots |
+| `GET` | `/api/spots/<id>/` | Retrieve a specific spot |
+| `GET` | `/api/free-halls/` | List currently free lecture halls |
+
+### Authenticated endpoints
+
+These endpoints require a valid access token in the `Authorization` header:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/spots/create/` | Create a new spot |
+| `POST` | `/api/review/create/` | Submit a review |
+| `POST` | `/api/status-reports/create/` | Submit a status report |
+
+<Note>
+Requests to authenticated endpoints without a valid token will receive a `401 Unauthorized` response.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Registration" icon="user-plus" href="/authentication/registration">
+    Create your UNILAG student account and verify your email.
+  </Card>
+  <Card title="Managing Tokens" icon="key" href="/authentication/tokens">
+    Obtain and refresh your JWT tokens.
+  </Card>
+</CardGroup>

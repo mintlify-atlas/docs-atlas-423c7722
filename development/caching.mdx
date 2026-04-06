@@ -1,0 +1,45 @@
+---
+title: "Caching"
+description: "Understand how response caching works in SpotOn Backend and what it means during development."
+---
+
+SpotOn Backend uses Django's built-in `cache_page` decorator to cache responses from read-heavy endpoints. This reduces database load but means changes to spot data are not immediately reflected in API responses.
+
+## Cached endpoints
+
+| Endpoint | Cache duration |
+|---|---|
+| `GET /api/spots/` | 60 minutes |
+| `GET /api/spots/<id>/` | 60 minutes |
+| `GET /api/free-halls/` | 120 minutes |
+
+All write endpoints (`POST /api/spots/create/`, `POST /api/review/create/`, `POST /api/status-reports/create/`) are **not cached**.
+
+## Development implications
+
+Django's development server uses an in-memory cache by default. The cache is per-process and resets whenever the server restarts.
+
+<Warning>
+  After creating or modifying a spot, it will not immediately appear in `GET /api/spots/` responses due to the 60-minute cache. The same applies to spot detail views.
+</Warning>
+
+<Tip>
+  During local development, restart the Django server to clear the cache instantly.
+</Tip>
+
+<CodeGroup>
+```bash Stop and restart
+# Press Ctrl+C to stop, then:
+python manage.py runserver
+```
+</CodeGroup>
+
+Alternatively, wait for the cache window to expire naturally (60 minutes for spots, 120 minutes for free halls).
+
+## Production caching
+
+In production, Django defaults to the same in-memory cache unless you configure an external cache backend (e.g., Redis or Memcached). With multiple worker processes, each process has its own isolated cache — so cache-clearing by restarting one worker does not affect others.
+
+<Info>
+  If you need cache invalidation on demand in production, configure Django's cache framework with a shared backend like Redis and call `cache.clear()` or use cache key versioning.
+</Info>

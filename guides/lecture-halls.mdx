@@ -1,0 +1,137 @@
+---
+title: "Lecture hall availability"
+description: "Find out which UNILAG lecture halls have free periods scheduled for today."
+---
+
+The lecture hall availability endpoint returns a list of lecture halls that have a free period on the current day of the week. Use it to find a hall with no class scheduled — a good option when the usual study spots are full.
+
+No authentication is required.
+
+```
+GET /api/free-halls/
+```
+
+<CodeGroup>
+
+```bash cURL
+curl http://127.0.0.1:8000/api/free-halls/
+```
+
+</CodeGroup>
+
+<Info>
+Results are cached for **2 hours**. If a hall's schedule changes during the day, the updated availability may not be reflected until the cache expires.
+</Info>
+
+## How it works
+
+The endpoint checks the current day of the week and returns only halls that have at least one free period (`ClassFreeRooms` entry) scheduled for that day. Each hall in the response includes only the free periods relevant to today — not its entire weekly schedule.
+
+<Note>
+The endpoint only considers weekdays (Monday through Friday). On Saturday or Sunday it returns an empty list, as no free period data is stored for weekends.
+</Note>
+
+## Day of week mapping
+
+Free periods are stored using an integer key for the day of the week:
+
+| Value | Day |
+|---|---|
+| `0` | Monday |
+| `1` | Tuesday |
+| `2` | Wednesday |
+| `3` | Thursday |
+| `4` | Friday |
+
+## Response fields
+
+### Lecture hall
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the lecture hall.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The name of the lecture hall (e.g., "LT1", "Faculty of Arts Hall B").
+</ResponseField>
+
+<ResponseField name="capacity_ratings" type="string">
+  Size of the hall. One of `SMALL`, `MEDIUM`, or `LARGE`.
+</ResponseField>
+
+<ResponseField name="has_power_outlets" type="boolean">
+  Whether the hall has accessible power outlets.
+</ResponseField>
+
+<ResponseField name="is_quiet" type="boolean">
+  Whether the hall is considered a quiet environment.
+</ResponseField>
+
+<ResponseField name="free_halls" type="array">
+  List of free periods for the current day. Each entry contains the fields below.
+</ResponseField>
+
+### Free period (`free_halls` item)
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the free period entry.
+</ResponseField>
+
+<ResponseField name="day_of_week" type="integer">
+  The day this free period applies to (0 = Monday … 4 = Friday).
+</ResponseField>
+
+<ResponseField name="start_time" type="string">
+  The time the free period begins, in `HH:MM:SS` format.
+</ResponseField>
+
+<ResponseField name="end_time" type="string">
+  The time the free period ends, in `HH:MM:SS` format.
+</ResponseField>
+
+<ResponseField name="note" type="string">
+  An optional note about the free period. Defaults to `"No class"`.
+</ResponseField>
+
+## Sample response
+
+```json
+[
+  {
+    "id": 3,
+    "name": "LT1",
+    "capacity_ratings": "LARGE",
+    "has_power_outlets": true,
+    "is_quiet": false,
+    "is_approved": true,
+    "free_halls": [
+      {
+        "id": 7,
+        "day_of_week": 2,
+        "start_time": "10:00:00",
+        "end_time": "12:00:00",
+        "note": "No class",
+        "spot": 3
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Faculty of Science Hall A",
+    "capacity_ratings": "MEDIUM",
+    "has_power_outlets": false,
+    "is_quiet": true,
+    "is_approved": true,
+    "free_halls": [
+      {
+        "id": 11,
+        "day_of_week": 2,
+        "start_time": "14:00:00",
+        "end_time": "16:00:00",
+        "note": "No class",
+        "spot": 5
+      }
+    ]
+  }
+]
+```

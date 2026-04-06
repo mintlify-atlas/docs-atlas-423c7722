@@ -1,0 +1,170 @@
+---
+title: "Get Spot"
+description: "Retrieve full details for a specific spot"
+---
+
+Returns full details for a specific spot, including all reviews and status reports. Response is cached for 60 minutes.
+
+## Request
+
+**GET** `/api/spots/{id}/`
+
+No authentication required.
+
+### Path parameters
+
+<ParamField path="id" type="integer" required>
+  The unique ID of the spot.
+</ParamField>
+
+### Example
+
+```bash cURL
+curl --request GET \
+  --url http://127.0.0.1:8000/api/spots/1/
+```
+
+## Response
+
+### 200 OK
+
+<ResponseField name="id" type="integer">
+  Unique spot identifier.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the spot.
+</ResponseField>
+
+<ResponseField name="location_description" type="string">
+  Text description of where the spot is located on campus.
+</ResponseField>
+
+<ResponseField name="capacity_ratings" type="string">
+  Size category of the spot. One of `SMALL`, `MEDIUM`, or `LARGE`.
+</ResponseField>
+
+<ResponseField name="has_power_outlets" type="boolean">
+  Whether the spot has power outlets available.
+</ResponseField>
+
+<ResponseField name="is_quiet" type="boolean">
+  Whether the spot is generally quiet.
+</ResponseField>
+
+<ResponseField name="operating_hours" type="string">
+  Hours when the spot is accessible. May be empty if not specified.
+</ResponseField>
+
+<ResponseField name="is_approved" type="boolean">
+  Whether the spot has been approved by an admin.
+</ResponseField>
+
+<ResponseField name="latest_status" type="string">
+  Current occupancy status. One of `Empty`, `Getting Full`, `Completely Full`, or `Unknown`.
+</ResponseField>
+
+<ResponseField name="reviews" type="array">
+  List of all reviews for this spot.
+
+  <Expandable title="Review object properties">
+    <ResponseField name="id" type="integer">
+      Unique review identifier.
+    </ResponseField>
+
+    <ResponseField name="user" type="integer">
+      ID of the user who submitted the review.
+    </ResponseField>
+
+    <ResponseField name="spot" type="integer">
+      ID of the spot this review belongs to.
+    </ResponseField>
+
+    <ResponseField name="rating" type="integer">
+      Rating from 1 to 5.
+    </ResponseField>
+
+    <ResponseField name="comment" type="string">
+      Written review comment.
+    </ResponseField>
+
+    <ResponseField name="timestamp" type="string">
+      ISO 8601 datetime of when the review was last updated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="status_reports" type="array">
+  List of all status reports for this spot.
+
+  <Expandable title="Status report object properties">
+    <ResponseField name="id" type="integer">
+      Unique status report identifier.
+    </ResponseField>
+
+    <ResponseField name="user" type="integer">
+      ID of the user who submitted the report.
+    </ResponseField>
+
+    <ResponseField name="spot" type="integer">
+      ID of the spot this report belongs to.
+    </ResponseField>
+
+    <ResponseField name="status" type="string">
+      Reported occupancy. One of `EMPTY`, `GETTING FULL`, or `COMPLETELY FULL`.
+    </ResponseField>
+
+    <ResponseField name="timestamp" type="string">
+      ISO 8601 datetime of when the report was last updated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+#### Sample response
+
+```json
+{
+  "id": 1,
+  "name": "Faculty of Science Reading Room",
+  "location_description": "Second floor of the Faculty of Science building, turn left at the top of the stairs.",
+  "capacity_ratings": "MEDIUM",
+  "has_power_outlets": true,
+  "is_quiet": true,
+  "operating_hours": "8:00 AM – 6:00 PM, Monday to Friday",
+  "is_approved": true,
+  "latest_status": "Getting Full",
+  "reviews": [
+    {
+      "id": 3,
+      "user": 7,
+      "spot": 1,
+      "rating": 4,
+      "comment": "Great place to study, very quiet in the mornings.",
+      "timestamp": "2025-03-10T09:22:00Z"
+    }
+  ],
+  "status_reports": [
+    {
+      "id": 5,
+      "user": 12,
+      "spot": 1,
+      "status": "GETTING FULL",
+      "timestamp": "2025-03-10T11:45:00Z"
+    }
+  ]
+}
+```
+
+### 404 Not Found
+
+No spot exists with the given ID.
+
+```json
+{
+  "detail": "No Spot matches the given query."
+}
+```
+
+<Note>
+  Responses are cached for 60 minutes. Recently submitted status reports or reviews may not be reflected until the cache expires.
+</Note>

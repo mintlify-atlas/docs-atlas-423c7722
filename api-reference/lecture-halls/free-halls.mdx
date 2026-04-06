@@ -1,0 +1,136 @@
+---
+title: "Free Lecture Halls"
+description: "List lecture halls that are currently free"
+---
+
+Returns lecture halls that have a scheduled free period on the current day of the week. The endpoint checks the current weekday (Monday=0 through Friday=4) and returns halls with matching free periods.
+
+<Info>
+  Results are cached for 2 hours. Newly added or updated free periods may not appear immediately.
+</Info>
+
+## Request
+
+**GET** `/api/free-halls/`
+
+No authentication required.
+
+### Example
+
+```bash cURL
+curl --request GET \
+  --url http://127.0.0.1:8000/api/free-halls/
+```
+
+## Response
+
+### 200 OK
+
+Returns an array of lecture hall objects that have at least one free period today. Each object includes the hall's details and a `free_halls` array listing only the free periods that match today's weekday.
+
+<ResponseField name="id" type="integer">
+  Unique ID of the lecture hall.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the lecture hall.
+</ResponseField>
+
+<ResponseField name="capacity_ratings" type="string">
+  Size category of the hall. One of: `SMALL`, `MEDIUM`, or `LARGE`.
+</ResponseField>
+
+<ResponseField name="has_power_outlets" type="boolean">
+  Whether the hall has power outlets available.
+</ResponseField>
+
+<ResponseField name="is_quiet" type="boolean">
+  Whether the hall is designated as a quiet space.
+</ResponseField>
+
+<ResponseField name="is_approved" type="boolean">
+  Whether the hall has been approved and is visible in the app.
+</ResponseField>
+
+<ResponseField name="free_halls" type="array">
+  List of free periods for the current day.
+
+  <Expandable title="free_halls properties">
+    <ResponseField name="id" type="integer">
+      Unique ID of the free period entry.
+    </ResponseField>
+
+    <ResponseField name="spot" type="integer">
+      The ID of the lecture hall this free period belongs to.
+    </ResponseField>
+
+    <ResponseField name="note" type="string">
+      Optional note about the free period. Defaults to `"No class"`.
+    </ResponseField>
+
+    <ResponseField name="day_of_week" type="integer">
+      Day of the week as an integer: `0`=Monday, `1`=Tuesday, `2`=Wednesday, `3`=Thursday, `4`=Friday.
+    </ResponseField>
+
+    <ResponseField name="start_time" type="string">
+      Start time of the free period in `HH:MM:SS` format.
+    </ResponseField>
+
+    <ResponseField name="end_time" type="string">
+      End time of the free period in `HH:MM:SS` format.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+[
+  {
+    "id": 2,
+    "name": "LT2",
+    "capacity_ratings": "LARGE",
+    "has_power_outlets": false,
+    "is_quiet": false,
+    "is_approved": true,
+    "free_halls": [
+      {
+        "id": 5,
+        "spot": 2,
+        "note": "No class",
+        "day_of_week": 0,
+        "start_time": "08:00:00",
+        "end_time": "10:00:00"
+      },
+      {
+        "id": 9,
+        "spot": 2,
+        "note": "Break period",
+        "day_of_week": 0,
+        "start_time": "13:00:00",
+        "end_time": "14:00:00"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "ELT1",
+    "capacity_ratings": "MEDIUM",
+    "has_power_outlets": true,
+    "is_quiet": true,
+    "is_approved": true,
+    "free_halls": [
+      {
+        "id": 11,
+        "spot": 5,
+        "note": "No class",
+        "day_of_week": 0,
+        "start_time": "09:00:00",
+        "end_time": "12:00:00"
+      }
+    ]
+  }
+]
+```
+
+<Note>
+  On weekends this endpoint returns an empty list (`[]`). Free periods are only defined for weekdays (Monday–Friday, `day_of_week` values `0`–`4`).
+</Note>

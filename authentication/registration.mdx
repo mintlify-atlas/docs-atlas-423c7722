@@ -1,0 +1,93 @@
+---
+title: 'Registration'
+description: 'Create a SpotOn account using your UNILAG student email address.'
+---
+
+Registration is open to University of Lagos students only. You must use a valid `@live.unilag.edu.ng` email address to sign up.
+
+## Email validation rules
+
+The API enforces two rules on the email address you provide:
+
+- It must end with `@live.unilag.edu.ng`.
+- The first two digits of the email (your matriculation year prefix, e.g. `23` in `23example@live.unilag.edu.ng`) must be within 7 years of the current year. This accounts for extended study periods, including strike actions.
+
+<Warning>
+Your account is inactive until you verify your email address. You will not be able to obtain tokens until verification is complete.
+</Warning>
+
+## Registration flow
+
+<Steps>
+  <Step title="Submit your registration details">
+    Send a `POST` request to `/api/auth/register/` with your `username`, `email`, and `password`.
+  </Step>
+  <Step title="Check your UNILAG email">
+    A verification email will be sent to the address you provided. Open it and click the verification link.
+  </Step>
+  <Step title="Click the verification link">
+    The link calls `GET /api/verify-email/<uidb64>/<token>/`. If the token is valid, your account is activated immediately.
+  </Step>
+  <Step title="Proceed to get tokens">
+    Your account is now active. Head to [Managing Tokens](/authentication/tokens) to obtain your access and refresh tokens.
+  </Step>
+</Steps>
+
+## Request
+
+**`POST /api/auth/register/`**
+
+### Request body
+
+<ParamField body="username" type="string" required>
+  Your chosen username. Must be unique across all SpotOn accounts.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Your UNILAG student email address. Must end in `@live.unilag.edu.ng`.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Your account password. Must be at least 8 characters long.
+</ParamField>
+
+### Example
+
+```bash
+curl --request POST \
+  --url https://your-api-domain.com/api/auth/register/ \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "jdoe",
+    "email": "23jdoe@live.unilag.edu.ng",
+    "password": "mysecurepassword"
+  }'
+```
+
+## Responses
+
+### 201 Created
+
+Registration was successful. A verification email has been sent.
+
+```json
+{
+  "message": "Registration successful! Please check your email to verify your account."
+}
+```
+
+### 400 Bad Request
+
+The request failed validation. The response body describes the specific error.
+
+| Cause | Response body |
+|---|---|
+| Username already taken | `{"username": ["A user with that username already exists."]}` |
+| Email not a UNILAG address | `{"detail": "Email address is invalid, enter a University of Lagos valid email address."}` |
+| Email already registered | `{"email": ["A user with that email already exists."]}` |
+| Matriculation year out of range | `{"detail": "Invalid email address, this email should no longer be valid. Email us if you think we've made a mistake"}` |
+| Password under 8 characters | `{"password": ["Password must be at least 8 characters long."]}` |
+
+<Note>
+The verification link expires after a period of time. If your link has expired, you will need to register again with the same details, provided the original account was never activated.
+</Note>

@@ -1,0 +1,87 @@
+---
+title: "Configuration"
+description: "Environment variables and runtime settings for the SpotOn Backend API."
+---
+
+## Environment variables
+
+SpotOn Backend uses [python-decouple](https://pypi.org/project/python-decouple/) to load configuration from a `.env` file in the project root. Create this file before running the server.
+
+<ParamField path="DJANGO_SECRET_KEY" type="string" required>
+  Django secret key used for cryptographic signing (sessions, CSRF tokens, password reset links, etc.). Must be kept secret in all environments. Generate one with:
+
+  ```bash
+  python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+  ```
+</ParamField>
+
+<ParamField path="DEBUG" type="boolean" default="False">
+  Enable Django's debug mode. Set to `True` for local development to get detailed error pages and enable the debug toolbar.
+
+  <Warning>
+    Never set `DEBUG=True` in production. Debug mode exposes sensitive application internals, full stack traces, and settings values to anyone who triggers an error.
+  </Warning>
+</ParamField>
+
+<ParamField path="ALLOWED_HOSTS" type="string" required>
+  Comma-separated list of hostnames or IP addresses that Django will serve. Django rejects requests with a `Host` header that does not match this list.
+
+  Example: `127.0.0.1,localhost`
+</ParamField>
+
+## CORS
+
+The following origins are permitted to make cross-origin requests to the API. This list is defined in `CORS_ALLOWED_ORIGINS` in `settings.py`:
+
+| Origin | Purpose |
+|---|---|
+| `http://localhost:5500` | Local development (Live Server) |
+| `http://127.0.0.1:5500` | Local development (Live Server) |
+| `http://localhost:8080` | Local development (Python HTTP server / webpack) |
+| `http://127.0.0.1:8080` | Local development (Python HTTP server / webpack) |
+| `http://localhost:63342` | Local development (JetBrains IDE built-in server) |
+| `https://063db69c-5500.uks1.devtunnels.ms` | VS Code dev tunnel |
+| `https://spoton-unilag.netlify.app` | Production frontend |
+
+<Info>
+  `CORS_ALLOW_CREDENTIALS` is enabled, so the browser will include cookies and authorization headers in cross-origin requests to any of the origins above.
+</Info>
+
+## JWT settings
+
+Authentication tokens are issued and validated by `djangorestframework-simplejwt`. The current token configuration is:
+
+| Setting | Value |
+|---|---|
+| Access token lifetime | 90 minutes |
+| Refresh token lifetime | 1 day |
+| Accepted `Authorization` header types | `JWT`, `Bearer` |
+
+Include either scheme in the `Authorization` header when calling protected endpoints:
+
+```http
+Authorization: JWT <access_token>
+```
+
+```http
+Authorization: Bearer <access_token>
+```
+
+## Pagination
+
+All list endpoints use `PageNumberPagination` with a page size of **20 results**. Use the `page` query parameter to navigate pages:
+
+```bash
+curl http://127.0.0.1:8000/api/spots/?page=2
+```
+
+Paginated responses always include `count`, `next`, and `previous` fields:
+
+```json
+{
+  "count": 45,
+  "next": "http://127.0.0.1:8000/api/spots/?page=3",
+  "previous": "http://127.0.0.1:8000/api/spots/?page=1",
+  "results": []
+}
+```

@@ -1,0 +1,99 @@
+---
+title: "Register"
+description: "Create a new SpotOn account using your UNILAG email"
+---
+
+Creates a new user account. The account is inactive until email verification is completed.
+
+<Warning>
+  Your account will not be active until you click the verification link sent to your email. You cannot log in until the email is verified.
+</Warning>
+
+## Request
+
+**POST** `/api/auth/register/`
+
+No authentication required.
+
+### Body parameters
+
+<ParamField body="username" type="string" required>
+  Unique username for your account.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Must end with `@live.unilag.edu.ng`. The first two characters must be your matriculation year prefix (e.g., `21` for 2021 intake).
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Minimum 8 characters.
+</ParamField>
+
+### Example
+
+```bash cURL
+curl --request POST \
+  --url http://127.0.0.1:8000/api/auth/register/ \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "johndoe",
+    "email": "21johndoe@live.unilag.edu.ng",
+    "password": "securepassword123"
+  }'
+```
+
+## Responses
+
+### 201 Created
+
+Registration was successful. A verification email has been sent to the provided address.
+
+```json
+{
+  "message": "Registration successful! Please check your email to verify your account."
+}
+```
+
+### 400 Bad Request
+
+The request was rejected due to a validation error. Possible error responses:
+
+**Username already taken**
+
+```json
+{
+  "username": ["A user with that username already exists."]
+}
+```
+
+**Invalid email domain**
+
+```json
+{
+  "detail": "Email address is invalid, enter a University of Lagos valid email address."
+}
+```
+
+**Email already registered**
+
+```json
+{
+  "email": ["A user with that email already exists."]
+}
+```
+
+**Password too short**
+
+```json
+{
+  "password": ["Password must be at least 8 characters long."]
+}
+```
+
+**Expired matriculation email**
+
+```json
+{
+  "detail": "Invalid email address, this email should no longer be valid. Email us if you think we've made a mistake"
+}
+```

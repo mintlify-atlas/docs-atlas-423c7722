@@ -1,0 +1,107 @@
+---
+title: "Create Spot"
+description: "Submit a new study spot for admin approval"
+---
+
+Submit a new spot to SpotOn. New spots are not immediately visible to other users — an admin must review and approve them first.
+
+<Warning>
+  New spots default to `is_approved: false` and will not appear in [GET /api/spots/](/api-reference/spots/list) until an admin approves them.
+</Warning>
+
+## Request
+
+**POST** `/api/spots/create/`
+
+Authentication required. Include your Bearer token in the `Authorization` header.
+
+### Headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token obtained from login. Format: `Bearer <your_token>`.
+</ParamField>
+
+### Body parameters
+
+<ParamField body="name" type="string" required>
+  Name of the spot. Maximum 100 characters.
+</ParamField>
+
+<ParamField body="location_description" type="string" required>
+  Detailed description of where the spot is on campus. Be as specific as possible so other students can find it.
+</ParamField>
+
+<ParamField body="capacity_ratings" type="string" required>
+  Size category of the spot. Must be one of `SMALL`, `MEDIUM`, or `LARGE`.
+</ParamField>
+
+<ParamField body="has_power_outlets" type="boolean" default="false">
+  Whether the spot has power outlets available.
+</ParamField>
+
+<ParamField body="is_quiet" type="boolean" default="false">
+  Whether the spot is generally quiet.
+</ParamField>
+
+<ParamField body="operating_hours" type="string">
+  Hours when the spot is accessible (e.g., `8:00 AM – 6:00 PM, Monday to Friday`). Optional.
+</ParamField>
+
+### Example
+
+```bash cURL
+curl --request POST \
+  --url http://127.0.0.1:8000/api/spots/create/ \
+  --header 'Authorization: Bearer <your_token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "Main Library Ground Floor",
+    "location_description": "Ground floor of the Kenneth Dike Library, near the periodicals section on the right as you enter.",
+    "capacity_ratings": "LARGE",
+    "has_power_outlets": true,
+    "is_quiet": true,
+    "operating_hours": "8:00 AM – 9:00 PM, Monday to Saturday"
+  }'
+```
+
+## Responses
+
+### 201 Created
+
+The spot was submitted successfully. The response includes the created spot object with `is_approved` set to `false`.
+
+```json
+{
+  "id": 15,
+  "name": "Main Library Ground Floor",
+  "location_description": "Ground floor of the Kenneth Dike Library, near the periodicals section on the right as you enter.",
+  "capacity_ratings": "LARGE",
+  "has_power_outlets": true,
+  "is_quiet": true,
+  "operating_hours": "8:00 AM – 9:00 PM, Monday to Saturday",
+  "is_approved": false,
+  "latest_status": "Unknown",
+  "reviews": [],
+  "status_reports": []
+}
+```
+
+### 401 Unauthorized
+
+The request is missing a valid authentication token.
+
+```json
+{
+  "detail": "Authentication credentials were not provided."
+}
+```
+
+### 400 Bad Request
+
+The request was rejected due to a validation error. This occurs when required fields are missing or `capacity_ratings` contains an invalid value.
+
+```json
+{
+  "capacity_ratings": ["\"HUGE\" is not a valid choice."]
+}
+```

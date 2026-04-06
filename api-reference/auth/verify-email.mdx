@@ -1,0 +1,48 @@
+---
+title: "Verify Email"
+description: "Activate your account by clicking the verification link"
+---
+
+Activates a user account by validating the link sent during registration. This endpoint is called automatically when the user clicks the verification link in their email — you do not need to call it directly.
+
+<Info>
+  If the verification link expires before you click it, register again with the same credentials. A new verification email will be sent.
+</Info>
+
+## Request
+
+**GET** `/api/verify-email/{uidb64}/{token}/`
+
+No authentication required.
+
+### Path parameters
+
+<ParamField path="uidb64" type="string" required>
+  Base64-encoded user ID. This value is included in the emailed verification link and is not something you need to construct manually.
+</ParamField>
+
+<ParamField path="token" type="string" required>
+  Verification token. This value is included in the emailed verification link and is not something you need to construct manually.
+</ParamField>
+
+## Responses
+
+### 200 OK
+
+The token was valid and the account has been activated. You can now log in via `POST /api/token/`.
+
+```json
+{
+  "message": "Email verified! You can now log in."
+}
+```
+
+### 400 Bad Request
+
+The token is invalid or has expired.
+
+```json
+{
+  "message": "Token expired!"
+}
+```

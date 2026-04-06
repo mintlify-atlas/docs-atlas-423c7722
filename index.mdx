@@ -1,97 +1,52 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "SpotOn Backend"
+description: "The REST API powering SpotOn — a campus utility service helping University of Lagos students find study spots, check real-time occupancy, and browse lecture hall availability."
 ---
 
-## Setting up
+SpotOn Backend is a Django REST Framework API that connects UNILAG students with the best places to study and hang out on campus. It provides authenticated endpoints for browsing and contributing spots, reporting real-time occupancy, submitting reviews, and checking when lecture halls are free.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get the API running locally in under five minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Authentication" icon="lock" href="/authentication/overview">
+    Learn how JWT authentication works and how to get your tokens
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Spots Guide" icon="map-pin" href="/guides/spots">
+    Browse, create, and retrieve study spots and hangout locations
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="code" href="/api-reference/auth/register">
+    Full endpoint reference with request and response schemas
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What SpotOn does
 
-Everything you need to create world-class documentation.
+SpotOn helps students make the most of campus by providing:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **Spot discovery** — browse approved study spots and hangout locations with details on capacity, power outlets, and noise level
+- **Real-time occupancy** — community-reported status updates (Empty / Getting Full / Completely Full) that expire after 45 minutes
+- **Reviews and ratings** — 1–5 star ratings and comments from other students
+- **Lecture hall tracking** — see which classrooms are free right now based on the day of the week
+- **Secure access** — JWT authentication restricted to valid `@live.unilag.edu.ng` email addresses
 
-## Need inspiration?
+## Getting started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Register an account">
+    Call `POST /api/auth/register/` with your UNILAG email address and verify it via the emailed link.
+  </Step>
+  <Step title="Get your tokens">
+    Call `POST /api/token/` with your credentials to receive an access token (valid 90 minutes) and a refresh token (valid 1 day).
+  </Step>
+  <Step title="Explore spots">
+    Call `GET /api/spots/` to list all approved spots. No authentication required for browsing.
+  </Step>
+  <Step title="Contribute">
+    Use your access token to create spots, submit reviews, and report real-time occupancy status.
+  </Step>
+</Steps>
+
+<Note>
+  Registration is restricted to active University of Lagos students. Your email must end with `@live.unilag.edu.ng` and encode a valid matriculation year.
+</Note>

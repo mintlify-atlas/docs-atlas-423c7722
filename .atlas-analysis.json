@@ -1,0 +1,105 @@
+{
+  "projectType": "api-service",
+  "projectName": "SpotOn Backend",
+  "projectDescription": "A Django REST API backend for SpotOn, a campus utility service that helps University of Lagos students find study spots, check real-time occupancy, and browse lecture hall availability.",
+  "theme": "luma",
+  "primaryColor": "#18372f",
+  "lightColor": "#849494",
+  "darkColor": "#c6cdcb",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "configuration"
+            ]
+          },
+          {
+            "group": "Authentication",
+            "pages": [
+              "authentication/overview",
+              "authentication/registration",
+              "authentication/tokens"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/spots",
+              "guides/reviews-and-status",
+              "guides/lecture-halls"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/caching",
+              "development/deployment"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api-reference/auth/register",
+              "api-reference/auth/login",
+              "api-reference/auth/refresh-token",
+              "api-reference/auth/verify-email"
+            ]
+          },
+          {
+            "group": "Spots",
+            "pages": [
+              "api-reference/spots/list",
+              "api-reference/spots/create",
+              "api-reference/spots/detail"
+            ]
+          },
+          {
+            "group": "Reviews & Status",
+            "pages": [
+              "api-reference/reviews/create",
+              "api-reference/status/create"
+            ]
+          },
+          {
+            "group": "Lecture Halls",
+            "pages": [
+              "api-reference/lecture-halls/free-halls"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Spot management with capacity, power outlets, and quietness attributes",
+    "Real-time occupancy status reporting (Empty / Getting Full / Completely Full) with 45-minute expiration",
+    "User-submitted reviews and 1-5 star ratings for study spots",
+    "Lecture hall free-period tracking by day of week",
+    "JWT-based authentication restricted to UNILAG email addresses (@live.unilag.edu.ng)",
+    "Email verification flow for new user registration",
+    "Response caching (60–120 min) on list and detail views"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/register/",
+    "POST /api/token/",
+    "POST /api/token/refresh/",
+    "GET  /api/verify-email/<uidb64>/<token>/",
+    "GET  /api/spots/",
+    "POST /api/spots/create/",
+    "GET  /api/spots/<id>/",
+    "POST /api/review/create/",
+    "POST /api/status-reports/create/",
+    "GET  /api/free-halls/"
+  ]
+}

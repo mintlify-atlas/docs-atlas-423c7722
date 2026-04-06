@@ -1,0 +1,99 @@
+---
+title: 'Managing Tokens'
+description: 'Obtain and refresh JWT access and refresh tokens for the SpotOn API.'
+---
+
+The SpotOn API issues two tokens when you authenticate:
+
+| Token | Lifetime | Purpose |
+|---|---|---|
+| **Access token** | 90 minutes | Included in the `Authorization` header to authenticate API requests. |
+| **Refresh token** | 1 day | Used to obtain a new access token without re-entering your password. |
+
+## Getting tokens
+
+Send a `POST` request to `/api/token/` with your `username` and `password`. Your account must be active (email verified) before this will succeed.
+
+### Request body
+
+<ParamField body="username" type="string" required>
+  The username you registered with.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The password for your account.
+</ParamField>
+
+### Example
+
+```bash
+curl --request POST \
+  --url https://your-api-domain.com/api/token/ \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "jdoe",
+    "password": "mysecurepassword"
+  }'
+```
+
+### Response
+
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+<ResponseField name="access" type="string">
+  JWT access token. Valid for 90 minutes. Include this in the `Authorization` header of authenticated requests.
+</ResponseField>
+
+<ResponseField name="refresh" type="string">
+  JWT refresh token. Valid for 1 day. Use this to obtain a new access token when the current one expires.
+</ResponseField>
+
+## Refreshing tokens
+
+When your access token expires, use your refresh token to get a new one without logging in again.
+
+**`POST /api/token/refresh/`**
+
+### Example
+
+```bash
+curl --request POST \
+  --url https://your-api-domain.com/api/token/refresh/ \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }'
+```
+
+The response contains a new access token:
+
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+<Warning>
+If your access token has expired and you make a request to a protected endpoint, the API returns `401 Unauthorized`. Refresh your access token using the refresh endpoint and retry the request.
+</Warning>
+
+## Using the access token
+
+Include the access token in the `Authorization` header of every authenticated request. Both `Bearer` and `JWT` prefixes are accepted:
+
+```http
+Authorization: Bearer <your-access-token>
+```
+
+```http
+Authorization: JWT <your-access-token>
+```
+
+<Tip>
+Store your tokens securely. Avoid saving them in `localStorage` in browser environments where XSS is a concern — prefer `httpOnly` cookies or secure in-memory storage. Never commit tokens to source control.
+</Tip>
